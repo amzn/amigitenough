@@ -22,6 +22,9 @@ these settings in their $HOME/.gitconfig or wherever else they have their config
 	enabled = true  
 [pull]  
 	rebase = true
+[commit]
+	template = ~/.git-commit-template.txt
+	cleanup = strip
 ```
 
 Additionally, AmIGitEnough will verify that the user has configured their name and Email address.
@@ -60,3 +63,38 @@ We include the setting in `amigitenough` because the conflicts are bewildering w
 situation where having the setting is a disadvantage.
 
 For more information about `rerere`, see this [book section](https://www.git-scm.com/book/en/v2/Git-Tools-Rerere).
+
+# Why Git Templates and Conventional Commits?
+
+A commit message template gives every commit the same shape. AmIGitEnough recommends a template that follows
+[Conventional Commits](https://www.conventionalcommits.org), a small set of rules for commit messages that makes history
+easy to read and lets tools generate changelogs and version numbers from it. A conventional commit message looks like this:
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+To set one up, save a template such as the following to `~/.git-commit-template.txt`:
+
+```
+# <type>[optional scope]: <description>
+# Types: feat, fix, docs, style, refactor, test, chore, build, ci, perf
+#
+# [optional body]
+#
+# [optional footer(s)]
+```
+
+Then point git at it. `cleanup = strip` removes the commented guide lines from the final message.
+
+```bash
+git config --global commit.template ~/.git-commit-template.txt
+git config --global commit.cleanup strip
+```
+
+AmIGitEnough checks that `commit.template` is set in your global configuration. It does not check the template's content.
+For more on templates, see the `commit.template` entry in the [git-config documentation](https://git-scm.com/docs/git-config#Documentation/git-config.txt-committemplate).
