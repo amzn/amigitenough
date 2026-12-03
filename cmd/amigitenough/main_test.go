@@ -47,6 +47,8 @@ const goodGlobalConfig = `[pull]
 [user]
 	name = Test User
 	email = test@example.com
+[commit]
+	template = ~/.git-commit-template.txt
 `
 
 type result struct {
@@ -140,10 +142,11 @@ func TestValidation(t *testing.T) {
 		{
 			name:     "empty config",
 			opts:     runOptions{},
-			wantCode: PullRebaseNotEnabled | RerereNotEnabled | MissingIdentity,
+			wantCode: PullRebaseNotEnabled | RerereNotEnabled | MissingIdentity | MissingCommitTemplate,
 			wantInStdout: []string{
 				"git config --global pull.rebase true",
 				"git config --global rerere.enabled true",
+				"git config --global commit.template",
 				"git config --global user.name",
 				"git config --global user.email",
 				"VALIDATION FAILED",
@@ -180,10 +183,26 @@ func TestValidation(t *testing.T) {
 			wantInStdout: []string{"git config --global user.email"},
 		},
 		{
+			name:         "commit.template missing",
+			opts:         runOptions{globalConfig: strings.Replace(goodGlobalConfig, "template = ~/.git-commit-template.txt", "", 1)},
+			wantCode:     MissingCommitTemplate,
+			wantInStdout: []string{"git config --global commit.template", "VALIDATION FAILED"},
+		},
+		{
+			// commit.template must be global, so repository config does not count.
+			name: "commit.template from repository config is not accepted",
+			opts: runOptions{
+				globalConfig: strings.Replace(goodGlobalConfig, "template = ~/.git-commit-template.txt", "", 1),
+				localConfig:  "[commit]\n\ttemplate = ~/.git-commit-template.txt\n",
+			},
+			wantCode:     MissingCommitTemplate,
+			wantInStdout: []string{"git config --global commit.template"},
+		},
+		{
 			// Identity may come from non-global config such as an includeIf.
 			name: "identity from repository config is accepted",
 			opts: runOptions{
-				globalConfig: "[pull]\n\trebase = true\n[rerere]\n\tenabled = true\n",
+				globalConfig: "[pull]\n\trebase = true\n[rerere]\n\tenabled = true\n[commit]\n\ttemplate = ~/.git-commit-template.txt\n",
 				localConfig:  "[user]\n\tname = Local User\n\temail = local@example.com\n",
 			},
 			wantCode:     0,
@@ -193,7 +212,7 @@ func TestValidation(t *testing.T) {
 			// pull.rebase and rerere must be global, so repository config does not count.
 			name: "pull.rebase and rerere from repository config are not accepted",
 			opts: runOptions{
-				globalConfig: "[user]\n\tname = Test User\n\temail = test@example.com\n",
+				globalConfig: "[user]\n\tname = Test User\n\temail = test@example.com\n[commit]\n\ttemplate = ~/.git-commit-template.txt\n",
 				localConfig:  "[pull]\n\trebase = true\n[rerere]\n\tenabled = true\n",
 			},
 			wantCode:     PullRebaseNotEnabled | RerereNotEnabled,

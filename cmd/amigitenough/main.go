@@ -36,6 +36,7 @@ const (
 	RerereNotEnabled = 8
 	PullRebaseNotEnabled = 16
 	MissingIdentity = 32
+	MissingCommitTemplate = 64
 	)
 
 func myUsage() {
@@ -75,6 +76,11 @@ func main() {
 	if setting, _ := git.GetGlobalConfigSetting(exec.Command, "rerere.enabled"); setting != "true" {
 		exitCode |= RerereNotEnabled
 		fmt.Println("Rerere when performing rebase is not enabled. Correct this by running: git config --global rerere.enabled true")
+	}
+	if setting, _ := git.GetGlobalConfigSetting(exec.Command, "commit.template"); setting == "" {
+		exitCode |= MissingCommitTemplate
+		fmt.Println("A commit message template is not set. Create one that follows Conventional Commits and correct this by running: git config --global commit.template ~/.git-commit-template.txt")
+		fmt.Println("See https://github.com/amzn/amigitenough#why-git-templates-and-conventional-commits")
 	}
 
 	// We track the more boring defects of name and email address with exitCode 32.
