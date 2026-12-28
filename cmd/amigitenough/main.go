@@ -84,7 +84,7 @@ func main() {
 	}
 
 	// We track the more boring defects of name and email address with exitCode 32.
-	// We discovered a case of a user who uses includeIfs to set the idenitity fields, and decided that
+	// We discovered a case of a user who uses includeIfs to set the identity fields, and decided that
 	// amigitenough will not demand a global setting for those settings.  Hence we use GetConfigSetting instead of
 	// GetGlobalConfigSetting.
 	if _, err := git.GetConfigSetting(exec.Command, "user.name"); err != nil {
