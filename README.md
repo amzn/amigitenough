@@ -53,7 +53,7 @@ The effect of `git pull --rebase` is that **all** missing changes starting from 
 onwards get moved into your history from `upstream` before your changes. Sometimes there are conflicts to be resolved,
 and this is expected. Conflicts will only need to be addressed once as long as the `merge-base` moves forward in time
 after each `git pull --rebase`. When the `merge-base` gets "stuck" at a fixed point in history the user needs to resolve
-the **same** conflicts after each execution `git pull --rebase.`
+the **same** conflicts after each execution of `git pull --rebase`.
 
 A scenario where the `merge-base` could get "stuck"  is when the user pulls a change from a teammate's feature branch
 into their own feature branch for the purpose of continuing development against the main branch using subsequent
